@@ -15,7 +15,7 @@ LV_FONT_DECLARE(muse_font_cjk_noto_16)
 
 
 typedef lv_obj_t widget;
-static lv_font_t text_font, action_font, clock_font;
+static lv_font_t text_font, action_font, status_font;
 static struct {
     mo_session session;
     mo_driver driver;
@@ -135,14 +135,14 @@ widget *mo_header(widget *page, const char *title, widget **caption)
     return hit;
 }
 
-// Give the clock and call timer fixed columns, including when a 1 becomes an 8.
+// Keep digits in fixed columns on the status row and the call timer.
 static bool tabular_digits(const lv_font_t *font, lv_font_glyph_dsc_t *g,
                            uint32_t code, uint32_t next)
 {
-    const lv_font_t *base = font == &clock_font ? icon : normal;
+    const lv_font_t *base = font == &status_font ? icon : normal;
     if (!base->get_glyph_dsc(base, g, code, next)) return false;
-    if ((code >= '0' && code <= '9') || (font == &clock_font && code == '-')) {
-        int column = font == &clock_font ? 16 : 14;
+    if ((code >= '0' && code <= '9') || (font == &status_font && code == '-')) {
+        int column = font == &status_font ? 16 : 14;
         g->ofs_x += (column - (int)g->adv_w) / 2;
         g->adv_w = column;
     }
@@ -159,20 +159,21 @@ enum { STATUS_Y = 46 };
 static void build_status(widget *root)
 {
     // Leave the middle of the row clear for the capture indicator.
-    clock_font = *icon;
-    clock_font.get_glyph_dsc = tabular_digits;
-    ui.time = label(root, "", &clock_font, FG, LV_ALIGN_TOP_LEFT, 31, STATUS_Y - 13);
+    status_font = *icon;
+    status_font.get_glyph_dsc = tabular_digits;
+    int top = STATUS_Y - status_font.line_height / 2;
+    ui.time = label(root, "", &status_font, FG, LV_ALIGN_TOP_LEFT, 31, top);
     ui.wifi = label(root, LV_SYMBOL_WIFI, normal, FG, LV_ALIGN_TOP_LEFT, 114, STATUS_Y - 11);
     ui.status = label(root, "", mo_font(), DIM, LV_ALIGN_TOP_MID, 0, STATUS_Y - 12);
 
     // Right-align the percentage. The charging symbol only uses the space
     // on its left, so connecting USB never shifts the text or the gear.
-    widget *power = box(root, 320, STATUS_Y - 15, 80, 30, 0, 0);
+    widget *power = box(root, 312, top, 88, status_font.line_height, 0, 0);
     lv_obj_set_flex_flow(power, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(power, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_pad_column(power, 5, 0);
     ui.charge = center(power, LV_SYMBOL_CHARGE, small, DIM);
-    ui.percent = center(power, "", normal, FG);
+    ui.percent = center(power, "", &status_font, FG);
 
     // The gear shares the same visual weight as Wi-Fi. Keep a generous
     // touch area and show its circular background only while pressed.

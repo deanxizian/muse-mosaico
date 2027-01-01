@@ -322,26 +322,42 @@ int main(int argc, char **argv)
         state.charging=(i==1 || i==3);
         state.usb=state.charging || state.battery<0;
         draw();
+        assert(has_text(face,LV_SYMBOL_USB)==(state.usb && state.battery<0));
         for (int y=0;y<32;y++) {
             assert(!memcmp(wifi_crop[y],pixels+(30+y)*N+110,sizeof wifi_crop[y]));
             assert(!memcmp(gear_crop[y],pixels+(30+y)*N+417,sizeof gear_crop[y]));
             if (state.minute>=0 && state.minute<1440)
                 assert(!memcmp(clock_colon[y],pixels+(30+y)*N+63,sizeof clock_colon[y]));
-            for(int x=145;x<320;x++) assert(!pixels[(30+y)*N+x]);
+            for(int x=145;x<312;x++) assert(!pixels[(30+y)*N+x]);
+        }
+        // At midnight with 100% charge both labels contain "00". Compare the
+        // actual glyphs on the same scanlines, including the baseline.
+        if (state.minute==0 && state.battery==100) {
+            bool ink=false;
+            for (int y=30;y<62;y++) {
+                const uint16_t *row=pixels+y*N;
+                assert(!memcmp(row+31,row+348,32*sizeof(*row)));
+                for (int x=31;x<63;x++) ink |= row[x]!=0;
+            }
+            assert(ink);
         }
         if (i==0) shot("low-power");
         if (i==1) shot("charging-half");
         if (i==5) shot("usb-power");
     }
     assert(has_text(face,"--:--") && has_text(face,"100%"));
-    uint16_t suffix[24][14];
-    for (int y=0;y<24;y++) memcpy(suffix[y],pixels+(34+y)*N+386,sizeof suffix[y]);
+    uint16_t suffix[24][20];
+    for (int y=0;y<24;y++) memcpy(suffix[y],pixels+(34+y)*N+380,sizeof suffix[y]);
     state.minute=9*60+41;
     for (int charging=0;charging<2;charging++) {
-        state.usb=state.charging=charging;
+        // A plugged-in unit can report zero charging current. Valid battery
+        // readings still take priority over the USB placeholder.
+        state.usb=true;
+        state.charging=charging;
         for (int power=0;power<=100;power++) {
             state.battery=power;
             draw();
+            assert(!has_text(face,LV_SYMBOL_USB));
             assert(has_text(face,LV_SYMBOL_CHARGE)==state.charging);
             char expected[12];
             snprintf(expected,sizeof expected,"%d%%",power);
@@ -349,10 +365,10 @@ int main(int argc, char **argv)
             // The percent sign stays at the same pixel across digit counts.
             // No outline, colour fill or overlap with the settings hit area.
             for (int y=0;y<24;y++) {
-                assert(!memcmp(suffix[y],pixels+(34+y)*N+386,sizeof suffix[y]));
+                assert(!memcmp(suffix[y],pixels+(34+y)*N+380,sizeof suffix[y]));
                 assert(!memcmp(gear_crop[y+4],pixels+(34+y)*N+417,sizeof gear_crop[0]));
                 for (int x=400;x<417;x++) assert(!pixels[(34+y)*N+x]);
-                for (int x=320;x<400;x++) {
+                for (int x=312;x<400;x++) {
                     uint16_t p=pixels[(34+y)*N+x];
                     assert(p!=MO_MIC_MINT && p!=lv_color_to_u16(lv_color_hex(0xFFCB7A)));
                     if (y<3 || y>=21) assert(!p);

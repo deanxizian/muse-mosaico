@@ -42,7 +42,7 @@ python3 mosaico.py iris system-update --project projects/my_app \
 ./scripts/usb-test.sh
 ```
 
-`build.sh` 依次校验锁定版本、编译应用、运行主机端界面测试和旁聊测试，并打包检查更新文件。构建和测试命令不会刷写设备。输出为 `build/Muse-Mosaico-0.1.11-vibe2.irisfw` 和校验文件。模拟截图在 `build/preview/`，日志在 `.local/logs/`。
+`build.sh` 依次校验锁定版本、编译应用、运行主机端界面测试和旁聊测试，并打包检查更新文件。构建和测试命令不会刷写设备。输出为 `build/Muse-Mosaico-<版本号>-vibe2.irisfw` 和校验文件，版本号取自 [version.txt](../version.txt)。模拟截图在 `build/preview/`，日志在 `.local/logs/`。
 
 | 依赖 | 固定版本 |
 | --- | --- |

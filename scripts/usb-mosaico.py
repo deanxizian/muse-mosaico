@@ -17,7 +17,7 @@ PROJECT = Path("projects/muse_mosaico")
 HELPER = ROOT / ".local/bin/muse-token"
 SERVICE = "19795"
 APP_VERSIONS = ("0.1.1", "0.1.2", "0.1.3", "0.1.4", "0.1.5",
-                "0.1.6", "0.1.7", "0.1.8", "0.1.9", "0.1.10", "0.1.11")
+                "0.1.6", "0.1.7", "0.1.8", "0.1.9", "0.1.10", "0.1.11", "0.1.12")
 PROXY_VERSIONS = APP_VERSIONS[1:]  # The first release only imports the token.
 STATUS, BEGIN, SUBMIT, CANCEL = (1, 2, 3, 4)
 (IDLE, STARTING, READY, CHECKING, PROMPT, APPROVED, CANCELLED,
